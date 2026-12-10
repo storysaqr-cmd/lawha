@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم المتجر — نظرة عامة</title>
+<meta name="description" content="لوحة تحكم عربية لإدارة المتجر: مؤشرات ورسوم وطلبات حديثة.">
+<style>
+  :root{
+    --bg:#0f1720;
+    --panel:#151f2a;
+    --panel-2:#1a2632;
+    --line:#22303d;
+    --text:#e9f0f6;
+    --muted:#8fa3b4;
+    --teal:#2fd0b4;
+    --teal-dim:rgba(47,208,180,.14);
+    --gold:#e9b45c;
+    --red:#ef6b6b;
+    --blue:#5aa9f0;
+    --violet:#9d8cf5;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,system-ui,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .layout{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+  .layout>*{min-width:0}
+
+  /* ---------- sidebar ---------- */
+  aside{
+    background:var(--panel);border-inline-start:1px solid var(--line);
+    padding:22px 16px;position:sticky;top:0;height:100vh;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;padding:0 8px 20px}
+  .brand .mark{
+    width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(150deg,var(--teal),#1a8f7d);color:#06221d
+  }
+  .nav-label{font-size:.72rem;letter-spacing:.14em;color:var(--muted);margin:16px 10px 8px}
+  .nav a{
+    display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;
+    color:var(--muted);font-size:.92rem;font-weight:600;margin-bottom:3px;transition:background .15s,color .15s
+  }
+  .nav a:hover{background:var(--panel-2);color:var(--text)}
+  .nav a.active{background:var(--teal-dim);color:var(--teal)}
+  .nav a svg{flex:0 0 auto}
+
+  /* ---------- main ---------- */
+  main{padding:22px clamp(16px,2.4vw,34px) 40px;min-width:0}
+  .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+  .search{
+    flex:1 1 260px;display:flex;align-items:center;gap:10px;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--muted)
+  }
+  .search input{background:none;border:0;color:var(--text);font:inherit;width:100%;outline:none}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--panel-2);
+    display:grid;place-items:center;border:1px solid var(--line);font-weight:700;color:var(--teal)}
+  .pill{font-size:.76rem;padding:6px 11px;border-radius:999px;background:var(--panel);
+    border:1px solid var(--line);color:var(--muted)}
+
+  h1{font-size:1.35rem;margin:0 0 4px;font-weight:800}
+  .sub{color:var(--muted);font-size:.88rem;margin-bottom:22px}
+
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
+  .kpi{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 18px 48px;position:relative;overflow:hidden
+  }
+  .kpi h3{font-size:.82rem;color:var(--muted);font-weight:600;margin:0 0 10px}
+  .kpi .val{font-size:1.9rem;font-weight:800;letter-spacing:-.02em}
+  .kpi .val small{font-size:.9rem;font-weight:600;color:var(--muted);margin-inline-start:5px}
+  .delta{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:700;
+    padding:4px 9px;border-radius:999px;margin-top:10px;white-space:nowrap}
+  .delta svg{flex:0 0 auto}
+  .up{background:rgba(47,208,180,.13);color:var(--teal)}
+  .down{background:rgba(239,107,107,.13);color:var(--red)}
+  .kpi svg.spark{position:absolute;inset-inline-start:14px;bottom:12px;opacity:.85}
+
+  .grid-2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:18px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0
+  }
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .card-head h2{font-size:1rem;margin:0;font-weight:700}
+  .card-head span{font-size:.78rem;color:var(--muted)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.8rem;color:var(--muted)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:6px}
+
+  /* horizontal bar list (HTML, so Arabic labels never clip) */
+  .hrow{margin-bottom:14px}
+  .hrow .lbl{display:flex;justify-content:space-between;gap:10px;font-size:.84rem;margin-bottom:6px}
+  .hrow .lbl span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+  .track{height:10px;border-radius:6px;background:var(--panel-2);overflow:hidden}
+  .fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#2b7f95,#5aa9f0)}
+
+  table{width:100%;border-collapse:collapse;font-size:.87rem}
+  th{text-align:right;color:var(--muted);font-weight:600;font-size:.78rem;padding:10px 8px;border-bottom:1px solid var(--line)}
+  td{padding:11px 8px;border-bottom:1px solid rgba(34,48,61,.6)}
+  tr:last-child td{border-bottom:0}
+  .tag{font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px}
+  .t-done{background:rgba(47,208,180,.13);color:var(--teal)}
+  .t-wait{background:rgba(233,180,92,.14);color:var(--gold)}
+  .t-cancel{background:rgba(239,107,107,.13);color:var(--red)}
+
+  .foot{margin-top:22px;color:var(--muted);font-size:.78rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  @media (max-width:1050px){
+    .layout{grid-template-columns:1fr}
+    aside{position:static;height:auto;border-inline-start:0;border-bottom:1px solid var(--line)}
+    .nav{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;min-width:0;max-width:100%}
+    aside{min-width:0;overflow:hidden}
+    .nav a{white-space:nowrap}
+    .nav-label{display:none}
+    .grid-2{grid-template-columns:1fr}
+    .kpis{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .kpis{grid-template-columns:1fr}
+    .kpi .val{font-size:1.6rem}
+    .kpi svg.spark{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside>
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 18V9m5 9V5m5 13v-7m5 7V7"/>
+        </svg>
+      </span>
+      <span>متجر زيتون</span>
+    </div>
+    <div class="nav-label">لوحة التحكم</div>
+    <nav class="nav">
+      <a class="active" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg> نظرة عامة</a>
+      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l4 4v16H6z"/><path d="M9 11h7M9 15h7"/></svg> الطلبات</a>
+      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg> المنتجات</a>
+      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> التقارير</a>
+      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg> العملاء</a>
+    </nav>
+    <div class="nav-label">الإعدادات</div>
+    <nav class="nav">
+      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1L9.5 21h5l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1z"/></svg> الإعدادات</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" placeholder="ابحث عن طلب أو منتج…" aria-label="بحث">
+      </div>
+      <span class="pill">آخر تحديث: بيانات تجريبية</span>
+      <div class="avatar" aria-hidden="true">م</div>
+    </div>
+
+    <h1>نظرة عامة على المتجر</h1>
+    <p class="sub">أرقام آخر ٣٠ يوم، من ملف بيانات وهمي (data.json).</p>
+
+    <section class="kpis" id="kpis" aria-label="المؤشرات"></section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head">
+          <h2>الإيرادات آخر ١٢ شهر</h2>
+          <span>بالجنيه</span>
+        </div>
+        <div id="chartLine"></div>
+        <div class="legend"><span><i style="background:var(--teal)"></i>الإيرادات</span><span><i style="background:var(--blue)"></i>الهدف</span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>توزيع المبيعات على الأقسام</h2>
+          <span>٤ أقسام</span>
+        </div>
+        <div id="chartDonut"></div>
+        <div class="legend" id="donutLegend"></div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head">
+          <h2>الطلبات آخر ٧ أيام</h2>
+          <span>طلب / يوم</span>
+        </div>
+        <div id="chartBars"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>أكتر ٥ منتجات مبيعًا</h2>
+          <span>عدد القطع</span>
+        </div>
+        <div id="chartTop"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>أحدث الطلبات</h2>
+        <span>آخر ٥ طلبات</span>
+      </div>
+      <div style="overflow:auto">
+        <table>
+          <thead>
+            <tr><th>رقم الطلب</th><th>العميل</th><th>المنتج</th><th>المبلغ</th><th>الحالة</th></tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span>لوحة تحكم عربية — نموذج تجريبي لعرض التصميم.</span>
+      <span id="stamp"></span>
+    </div>
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   البيانات (نسخة مطابقة لملف data.json المرفق مع الصفحة)
+   ========================================================= */
+const DATA = {
+  updated_at: "2026-12-10T13:00:00+02:00",
+  currency: "EGP",
+  kpis: [
+    { id: "revenue", label: "إجمالي الإيرادات", value: 184250, unit: "ج.م", delta: 12.4,
+      spark: [42,48,45,52,58,55,63,68,66,72,78,84] },
+    { id: "orders", label: "عدد الطلبات", value: 1268, unit: "طلب", delta: 6.1,
+      spark: [58,62,60,66,70,69,74,72,78,80,77,83] },
+    { id: "aov", label: "متوسط قيمة الطلب", value: 145.3, unit: "ج.م", delta: -2.7,
+      spark: [80,78,76,74,73,75,72,70,69,68,67,66] }
+  ],
+  revenue_monthly: {
+    labels: ["ينا","فبر","مار","أبر","ماي","يون","يول","أغس","سبت","أكت","نوف","ديس"],
+    values: [96000,104000,98000,118000,126000,121000,134000,142000,138000,158000,171000,184250],
+    target: [100000,105000,110000,115000,120000,125000,130000,135000,140000,150000,165000,175000]
+  },
+  orders_weekly: {
+    labels: ["الخميس","الجمعة","السبت","الأحد","الاتنين","الثلاثاء","الأربعاء"],
+    values: [38,52,61,44,39,47,55]
+  },
+  categories: [
+    { label: "أدوات منزلية", value: 38, color: "#2fd0b4" },
+    { label: "إلكترونيات", value: 27, color: "#5aa9f0" },
+    { label: "عناية شخصية", value: 21, color: "#9d8cf5" },
+    { label: "أخرى", value: 14, color: "#e9b45c" }
+  ],
+  top_products: [
+    { label: "خلاط زجاج ١.٥ لتر", value: 214 },
+    { label: "سماعة بلوتوث", value: 178 },
+    { label: "طقم سكاكين", value: 141 },
+    { label: "شاحن سريع ٦٥ وات", value: 126 },
+    { label: "منظم أدراج", value: 98 }
+  ],
+  orders: [
+    { id: "ORD-1042", customer: "سارة م.", product: "خلاط زجاج ١.٥ لتر", amount: 1290, status: "تم التسليم" },
+    { id: "ORD-1041", customer: "أحمد ع.", product: "سماعة بلوتوث", amount: 850, status: "قيد التجهيز" },
+    { id: "ORD-1040", customer: "منى ح.", product: "طقم سكاكين", amount: 640, status: "تم التسليم" },
+    { id: "ORD-1039", customer: "خالد س.", product: "شاحن سريع ٦٥ وات", amount: 430, status: "ملغي" },
+    { id: "ORD-1038", customer: "ياسمين ف.", product: "منظم أدراج", amount: 210, status: "قيد التجهيز" }
+  ]
+};
+
+/* ============ helpers ============ */
+const fmt = n => new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 1 }).format(n);
+const el = (tag, attrs = {}, kids = []) => {
+  const node = document.createElementNS(attrs.svg ? "http://www.w3.org/2000/svg" : "http://www.w3.org/1999/xhtml", tag);
+  Object.entries(attrs).forEach(([k, v]) => { if (k !== "svg") node.setAttribute(k, v); });
+  (Array.isArray(kids) ? kids : [kids]).forEach(k => node.append(k));
+  return node;
+};
+const svgNS = "http://www.w3.org/2000/svg";
+
+/* ============ KPI cards ============ */
+const kpiWrap = document.getElementById("kpis");
+DATA.kpis.forEach(k => {
+  const card = document.createElement("article");
+  card.className = "kpi";
+  const up = k.delta >= 0;
+  const arrow = up
+    ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 15l6-6 6 6"/></svg>'
+    : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>';
+  card.innerHTML = `
+    <h3>${k.label}</h3>
+    <div class="val">${fmt(k.value)}<small>${k.unit}</small></div>
+    <span class="delta ${up ? "up" : "down"}">${arrow} ${fmt(Math.abs(k.delta))}%</span>
+    ${sparkline(k.spark, up ? "#2fd0b4" : "#ef6b6b")}
+  `;
+  kpiWrap.append(card);
+});
+
+function sparkline(values, color) {
+  const w = 92, h = 30, min = Math.min(...values), max = Math.max(...values);
+  const pts = values.map((v, i) => {
+    const x = (i / (values.length - 1)) * w;
+    const y = h - ((v - min) / (max - min || 1)) * h;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+/* ============ 1) line + area chart ============ */
+(function lineChart() {
+  const { labels, values, target } = DATA.revenue_monthly;
+  const W = 620, H = 240, pad = { t: 14, r: 8, b: 26, l: 8 };
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const all = values.concat(target);
+  const max = Math.max(...all) * 1.08, min = Math.min(...all) * 0.9;
+  const x = i => pad.l + (i / (labels.length - 1)) * iw;
+  const y = v => pad.t + ih - ((v - min) / (max - min)) * ih;
+
+  const line = arr => arr.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const area = `${line(values)} L${x(values.length - 1).toFixed(1)},${pad.t + ih} L${x(0).toFixed(1)},${pad.t + ih} Z`;
+
+  const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="240" role="img" aria-label="الإيرادات الشهرية مقابل الهدف">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2fd0b4" stop-opacity=".35"/>
+        <stop offset="100%" stop-color="#2fd0b4" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${[0, .25, .5, .75, 1].map(t => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${(pad.t + ih * t).toFixed(1)}" y2="${(pad.t + ih * t).toFixed(1)}" stroke="#22303d" stroke-width="1"/>`).join("")}
+    <path d="${area}" fill="url(#g1)"/>
+    <path d="${line(target)}" fill="none" stroke="#5aa9f0" stroke-width="1.6" stroke-dasharray="5 5" opacity=".8"/>
+    <path d="${line(values)}" fill="none" stroke="#2fd0b4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    ${values.map((v, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${i === values.length - 1 ? 4 : 2.4}" fill="#0f1720" stroke="#2fd0b4" stroke-width="2"/>`).join("")}
+    ${labels.map((l, i) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#8fa3b4" font-family="inherit">${l}</text>`).join("")}
+  </svg>`;
+  document.getElementById("chartLine").innerHTML = svg;
+})();
+
+/* ============ 2) donut ============ */
+(function donut() {
+  const data = DATA.categories, total = data.reduce((s, d) => s + d.value, 0);
+  const R = 62, C = 2 * Math.PI * R, cx = 90, cy = 90;
+  let offset = 0;
+  const rings = data.map(d => {
+    const len = (d.value / total) * C;
+    const seg = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${d.color}" stroke-width="20"
+      stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}"
+      stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="butt"/>`;
+    offset += len;
+    return seg;
+  }).join("");
+  document.getElementById("chartDonut").innerHTML = `
+    <svg viewBox="0 0 180 180" width="100%" height="200" role="img" aria-label="توزيع المبيعات على الأقسام">
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#1a2632" stroke-width="20"/>
+      ${rings}
+      <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="20" font-weight="800" fill="#e9f0f6" font-family="inherit">${fmt(total)}</text>
+      <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="9" fill="#8fa3b4" font-family="inherit">% إجمالي</text>
+    </svg>`;
+  document.getElementById("donutLegend").innerHTML =
+    data.map(d => `<span><i style="background:${d.color}"></i>${d.label} — ${fmt(d.value)}%</span>`).join("");
+})();
+
+/* ============ 3) bars ============ */
+(function bars() {
+  const { labels, values } = DATA.orders_weekly;
+  const W = 480, H = 220, pad = { t: 12, r: 6, b: 26, l: 6 };
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const max = Math.max(...values) * 1.15;
+  const bw = iw / values.length * 0.52;
+  const step = iw / values.length;
+  const bars = values.map((v, i) => {
+    const h = (v / max) * ih;
+    const bx = pad.l + i * step + (step - bw) / 2;
+    const by = pad.t + ih - h;
+    return `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}"
+      rx="5" fill="${i === values.length - 1 ? "#2fd0b4" : "#1f6b60"}"/>
+      <text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 6).toFixed(1)}" text-anchor="middle" font-size="10" fill="#8fa3b4" font-family="inherit">${v}</text>`;
+  }).join("");
+  const axis = labels.map((l, i) =>
+    `<text x="${(pad.l + i * step + step / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#8fa3b4" font-family="inherit">${l}</text>`
+  ).join("");
+  document.getElementById("chartBars").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="220" role="img" aria-label="الطلبات آخر سبعة أيام">
+      <line x1="${pad.l}" x2="${W - pad.r}" y1="${pad.t + ih}" y2="${pad.t + ih}" stroke="#22303d"/>
+      ${bars}${axis}
+    </svg>`;
+})();
+
+/* ============ 4) horizontal bars (HTML) ============ */
+(function topProducts() {
+  const rows = DATA.top_products;
+  const max = Math.max(...rows.map(r => r.value));
+  document.getElementById("chartTop").innerHTML = rows.map(r => `
+    <div class="hrow">
+      <div class="lbl"><span>${r.label}</span><span>${r.value}</span></div>
+      <div class="track"><div class="fill" style="width:${((r.value / max) * 100).toFixed(1)}%"></div></div>
+    </div>`).join("");
+})();
+
+/* ============ orders table ============ */
+document.getElementById("ordersBody").innerHTML = DATA.orders.map(o => {
+  const cls = o.status === "تم التسليم" ? "t-done" : o.status === "ملغي" ? "t-cancel" : "t-wait";
+  return `<tr>
+    <td style="color:#8fa3b4">${o.id}</td>
+    <td>${o.customer}</td>
+    <td>${o.product}</td>
+    <td>${fmt(o.amount)} ج.م</td>
+    <td><span class="tag ${cls}">${o.status}</span></td>
+  </tr>`;
+}).join("");
+
+document.getElementById("stamp").textContent =
+  "آخر تحديث للبيانات: " + new Date(DATA.updated_at).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+</script>
+</body>
+</html>
